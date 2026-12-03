@@ -1,17 +1,24 @@
 import React, { useState } from 'react';
-import { NavLink, Outlet, Navigate } from 'react-router-dom';
+import { NavLink, Outlet, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { LayoutDashboard, Users, ShieldCheck, Activity, AlertTriangle, ArrowLeft, Menu, X, RefreshCcw, CreditCard, ArrowDownCircle } from 'lucide-react';
+import { LayoutDashboard, Users, ShieldCheck, Activity, AlertTriangle, ArrowLeft, Menu, X, RefreshCcw, CreditCard, ArrowDownCircle, LogOut } from 'lucide-react';
 
 const AdminLayout = () => {
-  const { user } = useAuth();
+  const { user, loading, logout } = useAuth();
+  const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  // Strict role check
-  console.log(user?.role);
-  if (user?.role !== 'admin' && user?.role !== 'super_admin') {
-    //return <Navigate to="/dashboard" replace />;
-  }
+  const handleLogout = () => {
+    logout();
+    navigate('/admin/login', { replace: true });
+  };
+
+  // Only admins may reach the admin panel; anyone else goes to the admin login
+  if (loading) return null;
+  const hasToken = Boolean(localStorage.getItem('access_token'));
+  const isAdmin = user?.role === 'admin' || user?.role === 'super_admin';
+  if (!hasToken) return <Navigate to="/admin/login" replace />;
+  if (!isAdmin) return <Navigate to="/dashboard" replace />;
 
   const navItems = [
     { name: 'Dashboard', path: '/admin', icon: LayoutDashboard, end: true },
@@ -84,6 +91,13 @@ const AdminLayout = () => {
             <ArrowLeft size={20} />
             Back to User View
           </NavLink>
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-3 px-4 py-3 w-full rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/20 transition-colors"
+          >
+            <LogOut size={20} />
+            Logout
+          </button>
         </div>
       </aside>
 

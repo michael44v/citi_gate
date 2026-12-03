@@ -24,10 +24,19 @@ instance.interceptors.request.use(
 instance.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.data?.message?.includes('Token expired')) {
+    const message = error.response?.data?.message || '';
+    const isExpired =
+      error.response?.status === 401 ||
+      /token (has )?expired|invalid token|unauthorized/i.test(message);
+
+    if (isExpired) {
       localStorage.removeItem('access_token');
       localStorage.removeItem('user');
-      window.location.href = '/login?expired=true';
+      const onAdmin = window.location.pathname.startsWith('/admin');
+      const target = onAdmin ? '/admin/login' : '/login';
+      if (window.location.pathname !== target) {
+        window.location.href = `${target}?expired=true`;
+      }
     }
     return Promise.reject(error);
   }

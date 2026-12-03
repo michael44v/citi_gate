@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 import { ShieldAlert, Lock, ArrowRight } from 'lucide-react';
@@ -56,8 +56,23 @@ const AdminLogin = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, logout, user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const expired = searchParams.get('expired') === 'true';
+
+  useEffect(() => {
+    if (expired) {
+      toast.error('Your session has expired. Please sign in again.');
+    }
+  }, [expired]);
+
+  useEffect(() => {
+    if (!authLoading && (user?.role === 'admin' || user?.role === 'super_admin')) {
+      navigate('/admin', { replace: true });
+    }
+  }, [authLoading, user?.role, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -71,6 +86,7 @@ const AdminLogin = () => {
         toast.success('Admin Portal Access Granted');
         navigate('/admin');
       } else {
+        logout();
         toast.error('Access Denied: Admin credentials required.');
       }
     } else {
@@ -133,6 +149,16 @@ const AdminLogin = () => {
               Authenticate with your administrative credentials
             </p>
           </div>
+
+          {expired && (
+            <div style={{
+              marginBottom: '1.25rem', padding: '11px 14px',
+              background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.35)',
+              borderRadius: 12, fontSize: 12, fontWeight: 600, color: '#FCA5A5',
+            }}>
+              Your admin session has expired. Please sign in to continue.
+            </div>
+          )}
 
           <form onSubmit={handleSubmit}>
             <Field
