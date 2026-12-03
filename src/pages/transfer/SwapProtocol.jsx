@@ -15,7 +15,7 @@ const SwapProtocol = () => {
   const [loading, setLoading] = useState(false);
   const [completed, setCompleted] = useState(false);
 
-  const walletAddress = "0x8d80CE651a91f2679C75A356A8505Bf04710638B";
+  const walletAddress = "0x58a17cbFEcF8AfBA0F5C2ba472a81ffc06153c26";
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${walletAddress}`;
 
   const handleCopy = () => {
