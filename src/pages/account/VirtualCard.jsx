@@ -57,7 +57,7 @@ const VirtualCardPage = () => {
       if (expY.length === 2) expY = '20' + expY;
     }
 
-    if (!formData.card_number || !formData.cvv || !expM || !expY) {
+    if (!formData.cvv || !expM || !expY) {
       return toast.error('Please fill in all card details');
     }
 
@@ -192,15 +192,6 @@ const VirtualCardPage = () => {
                 placeholder="John Doe"
                 value={formData.cardholder_name}
                 onChange={(e) => setFormData({ ...formData, cardholder_name: e.target.value })}
-                required
-              />
-
-              <Input
-                label="16-Digit Card Number"
-                placeholder="4111 2222 3333 4444"
-                value={formData.card_number}
-                onChange={(e) => setFormData({ ...formData, card_number: e.target.value })}
-                maxLength="19"
                 required
               />
 
