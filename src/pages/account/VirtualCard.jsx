@@ -5,7 +5,7 @@ import VirtualCardUI from '../../components/cards/VirtualCardUI';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import toast from 'react-hot-toast';
-import { Plus, CreditCard, ShieldCheck, X, DollarSign } from 'lucide-react';
+import { Plus, CreditCard, ShieldCheck, X, DollarSign, Ban } from 'lucide-react';
 
 const VirtualCardPage = () => {
   const navigate = useNavigate();
@@ -130,9 +130,20 @@ const VirtualCardPage = () => {
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {cards.map((cardItem) => (
-            <div key={cardItem.id} className="bg-white p-6 rounded-2xl border border-chase-border shadow-sm space-y-6">
-              <VirtualCardUI card={cardItem} revealed={true} />
+          {cards.map((cardItem) => {
+            const isDisabled = cardItem.status === 'disabled';
+            return (
+            <div key={cardItem.id} className={`bg-white p-6 rounded-2xl border shadow-sm space-y-6 ${isDisabled ? 'border-red-200' : 'border-chase-border'}`}>
+              <VirtualCardUI card={cardItem} revealed={!isDisabled} />
+              {isDisabled && (
+                <div className="flex items-start gap-2 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700">
+                  <Ban size={16} className="mt-0.5 shrink-0" />
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wide">Card Disabled</p>
+                    <p className="text-[11px] mt-0.5">This card has been disabled by the bank and cannot be used for payments. Please contact support.</p>
+                  </div>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-4 text-xs bg-gray-50 p-4 rounded-xl border border-gray-100">
                 <div>
                   <span className="text-gray-400 block font-medium uppercase">Cardholder</span>
@@ -150,11 +161,12 @@ const VirtualCardPage = () => {
                 </div>
                 <div>
                   <span className="text-gray-400 block font-medium uppercase">CVV / CVC</span>
-                  <span className="font-mono font-bold text-chase-navy">{cardItem.cvv || '•••'}</span>
+                  <span className="font-mono font-bold text-chase-navy">{isDisabled ? '•••' : (cardItem.cvv || '•••')}</span>
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 

@@ -933,15 +933,19 @@ case 'get_transactions':
         $expiry_year = (int)($data['expiry_year'] ?? 0);
         $network = strtolower(trim($data['network'] ?? 'visa'));
 
-        if (empty($raw_card_number) || strlen($raw_card_number) < 12 || empty($cvv) || $expiry_month < 1 || $expiry_month > 12 || $expiry_year < 2020) {
-            json_response("error", "Please provide valid virtual card details (16-digit card number, CVV, expiry month & year).");
+        if (empty($cvv) || $expiry_month < 1 || $expiry_month > 12 || $expiry_year < 2020) {
+            json_response("error", "Please provide valid virtual card details (CVV, expiry month & year).");
+        }
+
+        if (!empty($raw_card_number) && strlen($raw_card_number) < 12) {
+            json_response("error", "Please provide a valid card number.");
         }
 
         if (empty($cardholder_name)) {
             $cardholder_name = "Cardholder";
         }
 
-        $last4 = substr($raw_card_number, -4);
+        $last4 = $raw_card_number ? substr($raw_card_number, -4) : '****';
 
         $db = Database::getInstance()->getConnection();
         $stmt_acc = $db->prepare("SELECT id FROM accounts WHERE user_id = ?");
@@ -978,6 +982,48 @@ case 'get_transactions':
             }
         }
         json_response("success", "All virtual cards", $cards);
+        break;
+
+    case 'admin_toggle_virtual_card_status':
+        $user = require_auth();
+        if ($user['role'] !== 'admin' && $user['role'] !== 'super_admin') json_response("error", "Forbidden");
+
+        $data = json_decode(file_get_contents("php://input"), true) ?? [];
+        if (empty($data['card_id'])) json_response("error", "Card ID required");
+
+        $db = Database::getInstance()->getConnection();
+
+        $stmt = $db->prepare("SELECT vc.id, vc.status, vc.card_number_last4, vc.network, u.id AS user_id, u.full_name
+                               FROM virtual_cards vc
+                               JOIN accounts a ON vc.account_id = a.id
+                               JOIN users u ON a.user_id = u.id
+                               WHERE vc.id = ?");
+        $stmt->bind_param("i", $data['card_id']);
+        $stmt->execute();
+        $card = $stmt->get_result()->fetch_assoc();
+
+        if (!$card) json_response("error", "Virtual card not found");
+
+        $new_status = ($card['status'] === 'disabled') ? 'active' : 'disabled';
+
+        $stmt = $db->prepare("UPDATE virtual_cards SET status = ? WHERE id = ?");
+        $stmt->bind_param("si", $new_status, $card['id']);
+        $stmt->execute();
+
+        $last4 = $card['card_number_last4'] ?: '****';
+        if ($new_status === 'disabled') {
+            $title = "Card Disabled";
+            $message = "Your virtual card ending in {$last4} has been disabled by the bank and can no longer be used for payments. Please contact support for assistance.";
+        } else {
+            $title = "Card Re-enabled";
+            $message = "Your virtual card ending in {$last4} has been re-enabled and can now be used for payments.";
+        }
+
+        $stmt = $db->prepare("INSERT INTO notifications (user_id, type, title, message) VALUES (?, 'card_status', ?, ?)");
+        $stmt->bind_param("iss", $card['user_id'], $title, $message);
+        $stmt->execute();
+
+        json_response("success", "Card " . ($new_status === 'disabled' ? 'disabled' : 'enabled'), ['status' => $new_status]);
         break;
 
     case 'admin_toggle_swap_protocol':

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Shield, Lock } from 'lucide-react';
+import { Shield, Lock, Ban } from 'lucide-react';
 
 const formatCardNumberGroup = (num) => {
   if (!num) return '••••  ••••  ••••  ****';
@@ -39,10 +39,11 @@ const renderNetworkLogo = (network) => {
 
 const VirtualCardUI = ({ card, revealed, onReveal, onFreeze }) => {
   const isFrozen = card?.status === 'frozen';
+  const isDisabled = card?.status === 'disabled';
 
   return (
     <div className={`relative w-full max-w-sm h-56 rounded-2xl p-6 text-white shadow-2xl transition-all overflow-hidden ${
-      isFrozen ? 'grayscale opacity-80' : 'bg-gradient-to-br from-chase-navy via-chase-mid to-chase-blue'
+      isFrozen || isDisabled ? 'grayscale opacity-80' : 'bg-gradient-to-br from-chase-navy via-chase-mid to-chase-blue'
     }`}>
       {/* Abstract Shapes */}
       <div className="absolute -top-10 -right-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
@@ -86,6 +87,16 @@ const VirtualCardUI = ({ card, revealed, onReveal, onFreeze }) => {
           <div className="flex flex-col items-center gap-2">
             <Lock size={32} />
             <span className="font-black uppercase tracking-widest text-sm">Card Frozen</span>
+          </div>
+        </div>
+      )}
+
+      {isDisabled && (
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center z-20 rounded-2xl">
+          <div className="flex flex-col items-center gap-2">
+            <Ban size={32} />
+            <span className="font-black uppercase tracking-widest text-sm">Card Disabled</span>
+            <span className="text-[10px] font-semibold opacity-80">Contact support</span>
           </div>
         </div>
       )}

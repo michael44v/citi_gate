@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, CheckCircle2, Info, X } from 'lucide-react';
+import { Bell, CheckCircle2, Info, X, AlertTriangle } from 'lucide-react';
 
 const NotificationDropdown = ({ notifications, onClose, onMarkRead }) => {
   return (
@@ -25,9 +25,19 @@ const NotificationDropdown = ({ notifications, onClose, onMarkRead }) => {
             >
               <div className="flex gap-3">
                 <div className={`mt-1 p-2 rounded-full shrink-0 ${
-                  n.type === 'credit' ? 'bg-green-100 text-green-600' : 'bg-blue-100 text-blue-600'
+                  n.type === 'credit'
+                    ? 'bg-green-100 text-green-600'
+                    : n.type === 'card_status'
+                    ? 'bg-red-100 text-red-600'
+                    : 'bg-blue-100 text-blue-600'
                 }`}>
-                  {n.type === 'credit' ? <CheckCircle2 size={16} /> : <Info size={16} />}
+                  {n.type === 'credit' ? (
+                    <CheckCircle2 size={16} />
+                  ) : n.type === 'card_status' ? (
+                    <AlertTriangle size={16} />
+                  ) : (
+                    <Info size={16} />
+                  )}
                 </div>
                 <div className="flex-1">
                   <p className={`text-sm font-bold ${n.is_read ? 'text-gray-600' : 'text-chase-navy'}`}>

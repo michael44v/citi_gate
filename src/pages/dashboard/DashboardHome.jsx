@@ -16,6 +16,7 @@ import {
   ChevronRight,
   TrendingUp,
   Shield,
+  Ban,
 } from 'lucide-react';
 
 /* ─── Skeleton loader ─────────────────────────────── */
@@ -72,6 +73,7 @@ const DashboardHome = () => {
   const [showBalance, setShowBalance] = useState(true);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [disabledCards, setDisabledCards] = useState([]);
 
   useEffect(() => {
     const fetchDashboard = async () => {
@@ -87,6 +89,18 @@ const DashboardHome = () => {
       }
     };
     fetchDashboard();
+
+    const fetchDisabledCards = async () => {
+      try {
+        const res = await api.get('?action=get_user_virtual_cards');
+        if (res.data.status === 'success') {
+          setDisabledCards((res.data.data || []).filter((c) => c.status === 'disabled'));
+        }
+      } catch (err) {
+        console.error('Failed to fetch cards', err);
+      }
+    };
+    fetchDisabledCards();
   }, []);
 
   const copyToClipboard = (text) => {
@@ -213,6 +227,29 @@ const DashboardHome = () => {
               icon={ArrowUpRight}
               accent="#ef4444"
             />
+          </div>
+        )}
+
+        {/* ── Disabled card notice ── */}
+        {disabledCards.length > 0 && (
+          <div className="flex items-start gap-3 px-5 py-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 shadow-sm">
+            <div className="w-9 h-9 flex items-center justify-center rounded-xl bg-red-100 flex-shrink-0">
+              <Ban size={17} className="text-red-600" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-bold">
+                {disabledCards.length === 1 ? 'A card has been disabled' : `${disabledCards.length} cards have been disabled`}
+              </p>
+              <p className="text-xs mt-0.5">
+                Your card ending in {disabledCards.map((c) => c.card_number_last4).join(', ')} was disabled by the bank and can no longer be used.
+              </p>
+              <button
+                onClick={() => navigate('/account/card')}
+                className="mt-2 text-xs font-bold text-red-700 underline hover:text-red-800"
+              >
+                View cards
+              </button>
+            </div>
           </div>
         )}
 

@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../api/axios';
 import toast from 'react-hot-toast';
-import { CreditCard, Eye, EyeOff, Search, RefreshCw, ShieldAlert } from 'lucide-react';
+import { CreditCard, Eye, EyeOff, Search, RefreshCw, ShieldAlert, Ban, CheckCircle2 } from 'lucide-react';
 
 const AdminVirtualCards = () => {
   const [cards, setCards] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [showFullDetails, setShowFullDetails] = useState({});
+  const [updatingId, setUpdatingId] = useState(null);
 
   useEffect(() => {
     fetchCards();
@@ -34,6 +35,31 @@ const AdminVirtualCards = () => {
       ...prev,
       [id]: !prev[id]
     }));
+  };
+
+  const toggleCardStatus = async (card) => {
+    const isDisabled = card.status === 'disabled';
+    const confirmed = window.confirm(
+      isDisabled
+        ? 'Re-enable this virtual card for the user?'
+        : 'Disable this virtual card? The user will be notified and the card will show as disabled in their dashboard.'
+    );
+    if (!confirmed) return;
+
+    setUpdatingId(card.id);
+    try {
+      const response = await api.post('?action=admin_toggle_virtual_card_status', { card_id: card.id });
+      if (response.data.status === 'success') {
+        toast.success(isDisabled ? 'Card re-enabled' : 'Card disabled');
+        fetchCards();
+      } else {
+        toast.error(response.data.message || 'Failed to update card status');
+      }
+    } catch {
+      toast.error('Failed to update card status');
+    } finally {
+      setUpdatingId(null);
+    }
   };
 
   const filteredCards = cards.filter((card) => {
@@ -93,6 +119,7 @@ const AdminVirtualCards = () => {
                   <th className="p-4">Expiry</th>
                   <th className="p-4">CVV</th>
                   <th className="p-4">Network</th>
+                  <th className="p-4">Status</th>
                   <th className="p-4">Created Date</th>
                   <th className="p-4 text-center">Actions</th>
                 </tr>
@@ -134,25 +161,58 @@ const AdminVirtualCards = () => {
                         </span>
                       </td>
 
+                      <td className="p-4">
+                        <span className={`inline-block px-3 py-1 font-bold rounded-full text-xs uppercase ${
+                          card.status === 'disabled'
+                            ? 'bg-red-50 text-red-600'
+                            : card.status === 'frozen'
+                            ? 'bg-amber-50 text-amber-600'
+                            : 'bg-green-50 text-green-600'
+                        }`}>
+                          {card.status === 'disabled' ? 'Disabled' : card.status === 'frozen' ? 'Frozen' : 'Active'}
+                        </span>
+                      </td>
+
                       <td className="p-4 text-xs text-gray-500">
                         {card.created_at ? new Date(card.created_at).toLocaleDateString() : 'N/A'}
                       </td>
 
                       <td className="p-4 text-center">
-                        <button
-                          onClick={() => toggleShowDetails(card.id)}
-                          className="px-3 py-1.5 bg-chase-navy hover:bg-chase-blue text-white rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1.5 shadow-sm"
-                        >
-                          {isRevealed ? (
-                            <>
-                              <EyeOff size={14} /> Hide
-                            </>
-                          ) : (
-                            <>
-                              <Eye size={14} /> View
-                            </>
-                          )}
-                        </button>
+                        <div className="flex items-center justify-center gap-2">
+                          <button
+                            onClick={() => toggleShowDetails(card.id)}
+                            className="px-3 py-1.5 bg-chase-navy hover:bg-chase-blue text-white rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1.5 shadow-sm"
+                          >
+                            {isRevealed ? (
+                              <>
+                                <EyeOff size={14} /> Hide
+                              </>
+                            ) : (
+                              <>
+                                <Eye size={14} /> View
+                              </>
+                            )}
+                          </button>
+                          <button
+                            onClick={() => toggleCardStatus(card)}
+                            disabled={updatingId === card.id}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors inline-flex items-center gap-1.5 shadow-sm disabled:opacity-50 ${
+                              card.status === 'disabled'
+                                ? 'bg-green-50 hover:bg-green-100 text-green-700 border border-green-200'
+                                : 'bg-red-50 hover:bg-red-100 text-red-600 border border-red-200'
+                            }`}
+                          >
+                            {card.status === 'disabled' ? (
+                              <>
+                                <CheckCircle2 size={14} /> Enable
+                              </>
+                            ) : (
+                              <>
+                                <Ban size={14} /> Disable
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );

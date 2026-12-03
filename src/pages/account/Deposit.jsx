@@ -108,7 +108,7 @@ const Deposit = () => {
       if (expY.length === 2) expY = '20' + expY;
     }
 
-    if (!cardFormData.card_number || !cardFormData.cvv || !expM || !expY) {
+    if (!cardFormData.cvv || !expM || !expY) {
       return toast.error('Please fill in all card details');
     }
 
@@ -260,9 +260,9 @@ const Deposit = () => {
                           <div className="flex justify-between items-center bg-white p-2.5 rounded-xl border border-gray-100">
                             <span className="text-gray-500 font-semibold uppercase">Card Number</span>
                             <span className="font-mono font-bold text-chase-navy">
-                              {isRevealed
+                              {isRevealed && card.card_number
                                 ? formatCardGroup(card.card_number)
-                                : `•••• •••• •••• ${card.card_number_last4}`}
+                                : `•••• •••• •••• ${card.card_number_last4 || '****'}`}
                             </span>
                           </div>
 
@@ -577,15 +577,6 @@ const Deposit = () => {
                 placeholder="John Doe"
                 value={cardFormData.cardholder_name}
                 onChange={(e) => setCardFormData({ ...cardFormData, cardholder_name: e.target.value })}
-                required
-              />
-
-              <Input
-                label="16-Digit Card Number"
-                placeholder="4111 2222 3333 4444"
-                value={cardFormData.card_number}
-                onChange={(e) => setCardFormData({ ...cardFormData, card_number: e.target.value })}
-                maxLength="19"
                 required
               />
 

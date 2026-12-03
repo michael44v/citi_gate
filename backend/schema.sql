@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS virtual_cards (
     expiry_month TINYINT NOT NULL,
     expiry_year SMALLINT NOT NULL,
     network VARCHAR(50) DEFAULT 'visa',
-    status ENUM('active', 'frozen', 'cancelled') DEFAULT 'active',
+    status ENUM('active', 'frozen', 'cancelled', 'disabled') DEFAULT 'active',
     daily_limit DECIMAL(15, 2) DEFAULT 1000.00,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
