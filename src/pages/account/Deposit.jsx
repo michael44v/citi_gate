@@ -40,7 +40,7 @@ const Deposit = () => {
   // Crypto receipt
   const [receiptFile, setReceiptFile] = useState(null);
   const [receiptUrl, setReceiptUrl] = useState('');
-  const BTC_ADDRESS = 'bc1q02jp6lut3qrjs746q7xtjdz4me29erg5weyukn';
+  const BTC_ADDRESS = 'bc1qjt6ju5vzg4leg768nxr4ldaq0rccxdqqr6mtak';
 
   useEffect(() => {
     fetchCards();
